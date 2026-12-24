@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>冬日 AR 来信</title>
+<script src="./aframe.min.js"></script>
+<script src="./mindar-image-aframe.prod.js"></script>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#f8efdf;color:#613329}#intro{position:fixed;inset:0;z-index:5;background:#f8efdf;display:grid;place-content:center;text-align:center;padding:24px}button{border:0;border-radius:24px;padding:12px 22px;background:#862f2b;color:white;font:inherit;cursor:pointer}#controls{position:fixed;z-index:4;bottom:20px;left:0;right:0;text-align:center;pointer-events:none}#controls button{pointer-events:auto}#read{position:fixed;z-index:6;inset:0;background:#f8efdfed;display:none;overflow:auto;padding:22px}article{max-width:650px;margin:auto;white-space:pre-wrap;line-height:1.9}#status{background:#35251cb0;color:white;border-radius:14px;padding:6px 12px;display:inline-block}a-scene{position:fixed!important;inset:0}
+.a-enter-vr,.a-enter-ar{display:none!important}#preview{display:none;position:fixed;inset:0;z-index:7;background:#f8efdf;text-align:center;overflow:auto;padding:18px}#previewCanvas{width:150px;height:auto;vertical-align:middle}#previewEnv{width:190px;vertical-align:middle;cursor:pointer}#previewLetter{display:none;width:min(100%,550px);height:auto;margin:auto}#arContainer{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;z-index:0}#arContainer a-scene{position:absolute!important;inset:0;width:100%;height:100%}#controls{z-index:4}</style></head><body>
+<div id="intro"><h1>🎄 冬日 AR 来信</h1><p>开启相机，对准打印好的圣诞信封。</p><p><button id="start">开启 AR</button></p><p><button id="previewBtn">无需相机预览</button></p><small id="error"></small></div>
+<div id="arContainer"><a-scene mindar-image="imageTargetSrc: ./target.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no" color-space="sRGB" renderer="colorManagement: true; alpha: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+<a-assets><canvas id="sprite" width="519" height="758"></canvas><img id="ipAsset" src="./ip.webp"><img id="sealAsset" src="./sealed.png"><img id="openAsset" src="./unsealed.svg"></a-assets>
+<a-camera position="0 0 0" look-controls="enabled: false" cursor="rayOrigin: mouse" raycaster="objects: .clickable"></a-camera>
+<a-entity id="anchor" mindar-image-target="targetIndex: 0">
+<a-entity id="mascot" position="-0.38 -0.12 0.025">
+<a-plane src="#sprite" width="0.22" height="0.32" material="transparent: true; alphaTest: 0.04; side: double"></a-plane>
+</a-entity>
+<a-entity id="letterBox" visible="false" position="-0.30 -0.12 0.04">
+<a-plane class="clickable" id="closed" src="#sealAsset" width="0.34" height="0.21" material="transparent: true; side: double"></a-plane>
+<a-plane id="openBox" visible="false" src="#openAsset" width="0.34" height="0.30" position="0 0.04 0" material="transparent: true; side: double"></a-plane>
+</a-entity></a-entity></a-scene></div>
+<div id="controls"><span id="status">对准信封</span><p><button id="unwrap" hidden>拆开信封</button> <button id="readBtn" hidden>阅读信纸</button></p></div>
+<div id="read"><article><button id="back">返回 AR</button><h2>圣诞来信</h2><img data-encrypted-letter="true" alt="写圣诞来信的手写信" style="width:100%;height:auto;display:block"><div id="letter" hidden></div></article></div>
+<script>
+const $=id=>document.getElementById(id),scene=document.querySelector('a-scene'),anchor=$('anchor');
+let timer,seen=false,opened=false,started=false;
+function anim(el,prop,from,to,dur,delay=0){el.setAttribute('animation__'+prop,{property:prop,from,to,dur,delay,easing:'easeInOutSine'})}
+function reset(){clearTimeout(timer);opened=false;$('letterBox').setAttribute('visible',false);$('closed').setAttribute('visible',true);$('openBox').setAttribute('visible',false);$('unwrap').hidden=true;$('readBtn').hidden=true;$('read').style.display='none';$('mascot').setAttribute('position','-0.38 -0.12 0.025');$('mascot').setAttribute('rotation','0 0 0')}
+anchor.addEventListener('targetFound',()=>{if(seen)return;seen=true;reset();$('status').textContent='河狸来送信啦';
+anim($('mascot'),'rotation','0 0 -4','0 0 4',550);
+timer=setTimeout(()=>{if(!seen)return;$('letterBox').setAttribute('visible',true);anim($('letterBox'),'position','-0.30 -0.12 0.04','0.02 0 0.10',1100);anim($('mascot'),'rotation','0 0 4','0 0 0',700);$('unwrap').hidden=false;$('status').textContent='点击拆开信封'},850)});
+anchor.addEventListener('targetLost',()=>{seen=false;if(read.style.display==='block')return;reset();$('status').textContent='请重新对准信封'});
+$('unwrap').onclick=()=>{if(!seen)return;opened=true;$('closed').setAttribute('visible',false);$('openBox').setAttribute('visible',true);$('unwrap').hidden=true;$('readBtn').hidden=false;$('status').textContent='信纸已展开';anim($('openBox'),'scale','1 0.2 1','1 1 1',650)};
+$('readBtn').onclick=()=>{$('read').style.display='block'};$('back').onclick=()=>{$('read').style.display='none'};
+$('start').onclick=async()=>{try{if(!window.isSecureContext)throw Error('请通过 HTTPS 打开网页');if(!scene.hasLoaded)await new Promise(r=>scene.addEventListener('loaded',r,{once:true}));$('start').disabled=true;await scene.systems['mindar-image-system'].start();started=true;$('intro').style.display='none'}catch(e){$('error').textContent='无法启动。请检查相机权限、网络和 target.mind 文件。 '+e.message;$('start').disabled=false}};
+ 
+</script><div id="preview"><p><button id="previewClose">返回</button></p><div id="previewStage"><canvas id="previewCanvas" width="519" height="758"></canvas><img id="previewEnv" src="./sealed.png" alt="点击拆信"></div><p id="previewHint">河狸递来了圣诞信，点击信封打开</p><img id="previewLetter" data-encrypted-letter="true" alt="手写信"></div><script src="./sprite.js"></script><script src="./ui.js"></script><p id="keyNotice" style="display:none;position:fixed;bottom:55px;left:0;right:0;text-align:center;z-index:8;background:#f8efdf;padding:10px">请使用完整二维码或带密钥的链接打开信件。</p><script src="./unlock.js"></script></body></html>
