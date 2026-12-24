@@ -1,35 +1,15 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>冬日 AR 来信</title>
-<script src="./aframe.min.js"></script>
-<script src="./mindar-image-aframe.prod.js"></script>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>圣诞手势来信</title>
 <style>
-body{margin:0;font-family:system-ui,sans-serif;background:#f8efdf;color:#613329}#intro{position:fixed;inset:0;z-index:5;background:#f8efdf;display:grid;place-content:center;text-align:center;padding:24px}button{border:0;border-radius:24px;padding:12px 22px;background:#862f2b;color:white;font:inherit;cursor:pointer}#controls{position:fixed;z-index:4;bottom:20px;left:0;right:0;text-align:center;pointer-events:none}#controls button{pointer-events:auto}#read{position:fixed;z-index:6;inset:0;background:#f8efdfed;display:none;overflow:auto;padding:22px}article{max-width:650px;margin:auto;white-space:pre-wrap;line-height:1.9}#status{background:#35251cb0;color:white;border-radius:14px;padding:6px 12px;display:inline-block}a-scene{position:fixed!important;inset:0}
-.a-enter-vr,.a-enter-ar{display:none!important}#preview{display:none;position:fixed;inset:0;z-index:7;background:#f8efdf;text-align:center;overflow:auto;padding:18px}#previewCanvas{width:150px;height:auto;vertical-align:middle}#previewEnv{width:190px;vertical-align:middle;cursor:pointer}#previewLetter{display:none;width:min(100%,550px);height:auto;margin:auto}#arContainer{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;z-index:0}#arContainer a-scene{position:absolute!important;inset:0;width:100%;height:100%}#controls{z-index:4}</style></head><body>
-<div id="intro"><h1>🎄 冬日 AR 来信</h1><p>开启相机，对准打印好的圣诞信封。</p><p><button id="start">开启 AR</button></p><p><button id="previewBtn">无需相机预览</button></p><small id="error"></small></div>
-<div id="arContainer"><a-scene mindar-image="imageTargetSrc: ./target.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no" color-space="sRGB" renderer="colorManagement: true; alpha: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
-<a-assets><canvas id="sprite" width="519" height="758"></canvas><img id="ipAsset" src="./ip.webp"><img id="sealAsset" src="./sealed.png"><img id="openAsset" src="./unsealed.svg"></a-assets>
-<a-camera position="0 0 0" look-controls="enabled: false" cursor="rayOrigin: mouse" raycaster="objects: .clickable"></a-camera>
-<a-entity id="anchor" mindar-image-target="targetIndex: 0">
-<a-entity id="mascot" position="-0.38 -0.12 0.025">
-<a-plane src="#sprite" width="0.22" height="0.32" material="transparent: true; alphaTest: 0.04; side: double"></a-plane>
-</a-entity>
-<a-entity id="letterBox" visible="false" position="-0.30 -0.12 0.04">
-<a-plane class="clickable" id="closed" src="#sealAsset" width="0.34" height="0.21" material="transparent: true; side: double"></a-plane>
-<a-plane id="openBox" visible="false" src="#openAsset" width="0.34" height="0.30" position="0 0.04 0" material="transparent: true; side: double"></a-plane>
-</a-entity></a-entity></a-scene></div>
-<div id="controls"><span id="status">对准信封</span><p><button id="unwrap" hidden>拆开信封</button> <button id="readBtn" hidden>阅读信纸</button></p></div>
-<div id="read"><article><button id="back">返回 AR</button><h2>圣诞来信</h2><img data-encrypted-letter="true" alt="写圣诞来信的手写信" style="width:100%;height:auto;display:block"><div id="letter" hidden></div></article></div>
-<script>
-const $=id=>document.getElementById(id),scene=document.querySelector('a-scene'),anchor=$('anchor');
-let timer,seen=false,opened=false,started=false;
-function anim(el,prop,from,to,dur,delay=0){el.setAttribute('animation__'+prop,{property:prop,from,to,dur,delay,easing:'easeInOutSine'})}
-function reset(){clearTimeout(timer);opened=false;$('letterBox').setAttribute('visible',false);$('closed').setAttribute('visible',true);$('openBox').setAttribute('visible',false);$('unwrap').hidden=true;$('readBtn').hidden=true;$('read').style.display='none';$('mascot').setAttribute('position','-0.38 -0.12 0.025');$('mascot').setAttribute('rotation','0 0 0')}
-anchor.addEventListener('targetFound',()=>{if(seen)return;seen=true;reset();$('status').textContent='河狸来送信啦';
-anim($('mascot'),'rotation','0 0 -4','0 0 4',550);
-timer=setTimeout(()=>{if(!seen)return;$('letterBox').setAttribute('visible',true);anim($('letterBox'),'position','-0.30 -0.12 0.04','0.02 0 0.10',1100);anim($('mascot'),'rotation','0 0 4','0 0 0',700);$('unwrap').hidden=false;$('status').textContent='点击拆开信封'},850)});
-anchor.addEventListener('targetLost',()=>{seen=false;if(read.style.display==='block')return;reset();$('status').textContent='请重新对准信封'});
-$('unwrap').onclick=()=>{if(!seen)return;opened=true;$('closed').setAttribute('visible',false);$('openBox').setAttribute('visible',true);$('unwrap').hidden=true;$('readBtn').hidden=false;$('status').textContent='信纸已展开';anim($('openBox'),'scale','1 0.2 1','1 1 1',650)};
-$('readBtn').onclick=()=>{$('read').style.display='block'};$('back').onclick=()=>{$('read').style.display='none'};
-$('start').onclick=async()=>{try{if(!window.isSecureContext)throw Error('请通过 HTTPS 打开网页');if(!scene.hasLoaded)await new Promise(r=>scene.addEventListener('loaded',r,{once:true}));$('start').disabled=true;await scene.systems['mindar-image-system'].start();started=true;$('intro').style.display='none'}catch(e){$('error').textContent='无法启动。请检查相机权限、网络和 target.mind 文件。 '+e.message;$('start').disabled=false}};
- 
-</script><div id="preview"><p><button id="previewClose">返回</button></p><div id="previewStage"><canvas id="previewCanvas" width="519" height="758"></canvas><img id="previewEnv" src="./sealed.png" alt="点击拆信"></div><p id="previewHint">河狸递来了圣诞信，点击信封打开</p><img id="previewLetter" data-encrypted-letter="true" alt="手写信"></div><script src="./sprite.js"></script><script src="./ui.js"></script><p id="keyNotice" style="display:none;position:fixed;bottom:55px;left:0;right:0;text-align:center;z-index:8;background:#f8efdf;padding:10px">请使用完整二维码或带密钥的链接打开信件。</p><script src="./unlock.js"></script></body></html>
+*{box-sizing:border-box}body{margin:0;background:#f7eddb;color:#563727;font:16px system-ui,sans-serif}button{font:inherit;border:0;border-radius:24px;background:#842f29;color:white;padding:12px 22px;cursor:pointer}#camera{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}#intro,#reader{position:fixed;inset:0;background:#f8efdf;z-index:5;padding:24px;overflow:auto}#intro{display:grid;place-content:center;text-align:center}h1{font-family:serif}#stage{position:fixed;inset:0;pointer-events:none;overflow:hidden}#envelope{position:absolute;left:50%;top:48%;width:min(68vw,380px);transform:translate(-50%,-50%);filter:drop-shadow(0 8px 16px #30201688)}#ip{position:absolute;left:6%;top:36%;width:min(25vw,145px);animation:bob 1.7s ease-in-out infinite}#ipCanvas{position:fixed;left:4%;top:35%;width:min(26vw,150px);height:auto;animation:bob 1.7s ease-in-out infinite}#envelope{transform:translate(-50%,-50%)}#cursor{position:fixed;width:22px;height:22px;border:2px solid #fff6d8;border-radius:50%;box-shadow:0 0 10px #a76620;transform:translate(-50%,-50%)}#hud{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:12px;right:12px;text-align:center;color:white;text-shadow:0 1px 4px black;z-index:2}#status{display:inline-block;background:#39291dbb;border-radius:18px;padding:8px 14px}#reader{text-align:center;display:none}#reader img{width:min(100%,650px);height:auto;display:block;margin:16px auto} [hidden]{display:none!important}@keyframes bob{50%{transform:translateY(-7px) rotate(-3deg)}}@keyframes pop{from{scale:.2;opacity:0}to{scale:1;opacity:1}}.pop{animation:pop .42s ease-out}#error{color:#852b25;max-width:400px}
+#reader{background:#f8efdf;text-align:center}#pages{width:min(100%,650px);margin:auto}#reader #pages img{display:block;width:100%;margin:12px 0}body.reading #camera{z-index:7;inset:auto 10px 10px auto;width:100px;height:130px;border-radius:12px;pointer-events:none;border:2px solid #f8efdf}#zoomHint{font-size:13px}</style></head><body>
+<video id="camera" autoplay playsinline muted></video>
+<div id="stage"><img id="envelope" src="./sealed.png" hidden alt="圣诞信封"><canvas id="sprite" width="519" height="758" hidden></canvas><img id="ipAsset" src="./ip.webp" hidden alt=""><canvas id="ipCanvas" width="519" height="758" hidden></canvas><div id="cursor" hidden></div></div>
+<div id="hud" hidden><span id="status">请把手掌放到镜头前</span><p><button id="stop">关闭摄像头</button></p></div>
+<div id="intro"><h1>🎄 圣诞手势来信</h1><p>打开摄像头，伸出手掌，再用食指和拇指捏合两次。</p><p><button id="start">开始互动</button></p><small id="error"></small></div>
+<div id="reader"><button id="back">返回互动</button><h2>写给老师的信</h2><p id="zoomHint">双手靠近或分开缩放，也可以在屏幕上双指缩放。</p><p><button id="minus">−</button> <span id="zoomLabel">100%</span> <button id="plus">＋</button></p><div id="pages"><img id="page1" alt="信件第一页"><img id="page2" alt="信件第二页"></div></div>
+<p id="keyNotice" style="display:none">请使用原始二维码打开，才能解密信件。</p>
+<script src="./hands/hands.js"></script><script src="./sprite.js"></script><script src="./unlock.js"></script><script src="./gesture.js"></script>
+</body></html>
+
+
